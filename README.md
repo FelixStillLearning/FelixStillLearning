@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 600px)" srcset="scroll/river-mobile.svg"><img src="scroll/river.svg" width="100%" alt="Felix Sudrajat. Informatics student at Itenas Bandung. My past year on GitHub drawn as an ink river with koi."></picture>
+<picture><source media="(max-width: 600px)" srcset="scroll/river-mobile.svg"><img src="scroll/river.svg" width="100%" alt="Felix Sudrajat. I build software that feels alive. My past year on GitHub drawn as an ink river with koi."></picture>
 
 <details>
 <summary>How to read the river</summary>
