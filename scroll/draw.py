@@ -16,7 +16,7 @@ from nagare.render import render
 HERE = Path(__file__).parent
 # only these repositories are named in the river; anything else flows into "other activity",
 # so work that should stay unnamed never appears by accident
-SHOWN = {"victor", "chess-tok", "ii-p3drovfx", "iot-intergration-project", "be-panganlink-ai-service",
+SHOWN = {"victor", "chess-tok", "ii-p3drovfx", "be-panganlink-ai-service",
          "be-panganlink-data-handler", "fe-panganlink-app", "My-Personal-Portofolio-React-App"}
 
 NAME = "Felix Sudrajat"

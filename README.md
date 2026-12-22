@@ -13,5 +13,3 @@ Time runs left to right and ends today. Each current is a repository, and it wid
 <a href="https://github.com/FelixStillLearning/chess-tok"><picture><source media="(max-width: 600px)" srcset="scroll/chesstok-mobile.svg"><img src="scroll/chesstok.svg" width="100%" alt="ChessTok: chess games as a vertical feed, with Stockfish reviewing every move. TypeScript and Python."></picture></a>
 
 <a href="https://github.com/FelixStillLearning/be-panganlink-ai-service"><picture><source media="(max-width: 600px)" srcset="scroll/panganlink-mobile.svg"><img src="scroll/panganlink.svg" width="100%" alt="PanganLink: food price forecasts for farmers, built with a team for a cloud computing course. Python, Go, TypeScript."></picture></a>
-
-Also on the bench: [an IoT bridge](https://github.com/FelixStillLearning/iot-intergration-project) that carries gRPC sensor data to WebSocket and DDS.
