@@ -75,14 +75,14 @@ def hero(snap, mobile):
     label = f"{NAME}, {ROLE}. {ABOUT} A river of {total} contributions with koi swimming in it."
     if mobile:
         # a phone shows the most recent months: the right end of the river
-        svg = svg.replace('viewBox="0 0 900 360" width="900" height="360"', 'y="168" viewBox="480 0 420 360" width="420" height="360"', 1)
-        body = (svg + f'<text x="22" y="66" font-size="54">{NAME}</text>' + lines(ROLE, 46, 23, 106, 26) + lines(ABOUT, 44, 23, 136, 17, "soft")
-                + lines(f"{total} contributions, latest months shown", 60, 22, 548, 15, "soft"))
-        return sheet(420, 570, label, body)
-    svg = svg.replace('width="900" height="360"', 'y="168" width="900" height="360"', 1)
-    body = (svg + f'<text x="40" y="96" font-size="80">{NAME}</text>' + lines(ROLE, 100, 43, 140, 32) + lines(ABOUT, 100, 43, 172, 19, "soft")
-            + lines(f"{total} contributions in the past year, flowing toward today", 100, 42, 540, 15, "soft"))
-    return sheet(900, 562, label, body)
+        svg = svg.replace('viewBox="0 0 900 360" width="900" height="360"', 'y="128" viewBox="480 0 420 360" width="420" height="360"', 1)
+        body = (svg + f'<text x="22" y="60" font-size="38">{ROLE}</text>' + lines(ABOUT, 44, 23, 96, 17, "soft")
+                + lines(f"{total} contributions, latest months shown", 60, 22, 508, 15, "soft"))
+        return sheet(420, 530, label, body)
+    svg = svg.replace('width="900" height="360"', 'y="132" width="900" height="360"', 1)
+    body = (svg + f'<text x="40" y="92" font-size="72">{ROLE}</text>' + lines(ABOUT, 100, 42, 134, 20, "soft")
+            + lines(f"{total} contributions in the past year, flowing toward today", 100, 42, 504, 15, "soft"))
+    return sheet(900, 526, label, body)
 
 
 def art_panganlink():
