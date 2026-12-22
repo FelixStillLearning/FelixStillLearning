@@ -16,6 +16,13 @@ PROJECTS = {
     "chesstok": ("CHESSTOK", "Chess games as a vertical feed, with Stockfish reviewing every move.", "TYPESCRIPT / PYTHON", RED, WHITE),
     "panganlink": ("PANGANLINK", "Food price forecasts for farmers, built with a team for a cloud computing course.", "PYTHON / GO / TYPESCRIPT", WHITE, BLACK),
 }
+# main language of each public repo, forks left out, counted 2026-12-23. Not bytes: committed virtualenvs would swamp those.
+LANGUAGES = {"PYTHON": 19, "JAVASCRIPT": 13, "HTML": 4, "TYPESCRIPT": 3, "PHP": 3, "JAVA": 3, "C++": 3, "OTHER": 8}
+STACK = {
+    "WEB": "REACT / TAILWIND / EXPRESS / LARAVEL / FASTAPI",
+    "VISION + ML": "OPENCV / SCIKIT-LEARN / TENSORFLOW / YOLO",
+    "DATA + OPS": "PANDAS / NUMPY / MONGODB / DOCKER",
+}
 
 FONT = base64.b64encode((HERE / "Anton.woff2").read_bytes()).decode()
 # traced from "Full Moon with Crow on Plum Branch" by Kawanabe Kyosai, Cleveland Museum of Art, CC0
@@ -27,10 +34,12 @@ text{{font-family:Anton,Impact,sans-serif}}
 .slam{{animation:slam .4s cubic-bezier(.2,1.6,.4,1) both}}
 .jit{{animation:jit 1.4s steps(1) infinite}}
 .pick{{opacity:0;animation:pick 4.5s steps(1) infinite}}
+.pop{{animation:pop {len(LANGUAGES)}s steps(1) infinite}}
 .bar{{animation:bar .9s steps(4) infinite alternate}}
 @keyframes slam{{from{{transform:scale(.7) rotate(-9deg)}}}}
 @keyframes jit{{0%{{transform:rotate(0)}}33%{{transform:rotate(2deg)}}66%{{transform:rotate(-1.6deg)}}}}
 @keyframes pick{{0%{{opacity:1}}33.4%{{opacity:0}}}}
+@keyframes pop{{0%{{transform:translate(var(--x),var(--y))}}{100 / len(LANGUAGES)}%{{transform:none}}}}
 @keyframes bar{{from{{transform:scaleY(.35)}}to{{transform:scaleY(1)}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.pick.first{{opacity:1}}}}
 </style>"""
@@ -155,6 +164,46 @@ def art_panganlink():
     return "".join(out)
 
 
+INKS = (RED, BLACK, "url(#dots)", "#a83010", "#8a8a8a", "url(#lines)", "#555", "#cfcfcf")
+PATTERNS = (f'<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="{WHITE}"/><circle cx="4.5" cy="4.5" r="3.1" fill="{RED}"/></pattern>'
+            f'<pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="{WHITE}"/><rect width="4" height="8" fill="{BLACK}"/></pattern>')
+
+
+def donut(cx, cy, outer, inner):
+    """Hand-cut slices, one repo each step; every slice pops out in turn."""
+    total, turn, out = sum(LANGUAGES.values()), -math.pi / 2, []
+    rng = random.Random(4)
+    for i, (n, ink) in enumerate(zip(LANGUAGES.values(), INKS, strict=True)):
+        angles = [turn + math.tau * step / total for step in range(n + 1)]
+        turn = angles[-1]
+        rim = [(math.cos(a) * (q := outer * rng.uniform(.96, 1.05)), math.sin(a) * q) for a in angles]
+        hole = [(math.cos(a) * inner, math.sin(a) * inner) for a in reversed(angles)]
+        middle = (angles[0] + turn) / 2
+        out.append(f'<g class="pop" style="--x:{math.cos(middle) * 14:.0f}px;--y:{math.sin(middle) * 14:.0f}px;animation-delay:{i}s">'
+                   + poly(rim + hole, ink, f'stroke="{BLACK}" stroke-width="5" stroke-linejoin="miter"') + "</g>")
+    return (f'<g transform="translate({cx} {cy})">{"".join(out)}<circle r="{inner}" fill="{BLACK}"/>'
+            f'<text y="{inner * .22:.0f}" font-size="{inner * .95:.0f}" text-anchor="middle" fill="{WHITE}">{total}</text>'
+            f'<text y="{inner * .6:.0f}" font-size="{inner * .29:.0f}" text-anchor="middle" fill="{WHITE}">REPOS</text></g>')
+
+
+def stack(mobile):
+    w, h = (420, 890) if mobile else (900, 500)
+    sheet = [(8, 20), (w - 8, 8), (w - 14, h - 22), (14, h - 8)]
+    x, title, legend, column, tools = (30, 98, 468, 184, 632) if mobile else (402, 104, 160, 214, 330)
+    out = [donut(210, 278, 134, 62) if mobile else donut(204, 254, 160, 76),
+           f'<g transform="rotate(-2 {x} {title})"><text x="{x}" y="{title}" font-size="66" fill="{BLACK}" transform="translate({x} 0) skewX(-6) translate({title * .105 - x:.0f} 0)">TECH STACK</text></g>']
+    for i, ((name, n), ink) in enumerate(zip(LANGUAGES.items(), INKS)):
+        lx, ly = x + i // 4 * column, legend + i % 4 * 36
+        out.append(poly([(lx + 5, ly - 19), (lx + 27, ly - 21), (lx + 22, ly + 2), (lx, ly + 3)], ink, f'stroke="{BLACK}" stroke-width="2"')
+                   + f'<text x="{lx + 38}" y="{ly}" font-size="22" letter-spacing=".5" fill="{BLACK}">{name}<tspan dx="9" fill="{RED}">{n}</tspan></text>')
+    for i, (kind, names) in enumerate(STACK.items()):
+        y = tools + i * (78 if mobile else 50)
+        out.append(strip(x, y, 104, 30, kind, 18, RED if i == 0 else BLACK, WHITE))
+        out.append(f'<text x="{x + 2 if mobile else x + 120}" y="{y + (57 if mobile else 22)}" font-size="{18 if mobile else 17}" letter-spacing=".5" fill="{BLACK}">{names}</text>')
+    label = "Tech stack. Main language by number of repos: " + ", ".join(f"{k.title()} {v}" for k, v in LANGUAGES.items()) + "."
+    return svg(w, h, label, PATTERNS, poly(sheet, WHITE, f'stroke="{BLACK}" stroke-width="7" stroke-linejoin="miter"') + "".join(out))
+
+
 ART = {"victor": art_victor, "chesstok": art_chesstok, "panganlink": art_panganlink}
 EDGES = {"victor": (16, 2, 8, 20), "chesstok": (2, 18, 20, 6), "panganlink": (14, 4, 2, 18)}
 
@@ -183,5 +232,6 @@ def project(key, mobile):
 
 for mobile, suffix in ((False, ""), (True, "-mobile")):
     (HERE / f"hero{suffix}.svg").write_text(hero(mobile))
+    (HERE / f"stack{suffix}.svg").write_text(stack(mobile))
     for key in PROJECTS:
         (HERE / f"{key}{suffix}.svg").write_text(project(key, mobile))

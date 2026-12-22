@@ -5,10 +5,12 @@ text{font-family:Anton,Impact,sans-serif}
 .slam{animation:slam .4s cubic-bezier(.2,1.6,.4,1) both}
 .jit{animation:jit 1.4s steps(1) infinite}
 .pick{opacity:0;animation:pick 4.5s steps(1) infinite}
+.pop{animation:pop 8s steps(1) infinite}
 .bar{animation:bar .9s steps(4) infinite alternate}
 @keyframes slam{from{transform:scale(.7) rotate(-9deg)}}
 @keyframes jit{0%{transform:rotate(0)}33%{transform:rotate(2deg)}66%{transform:rotate(-1.6deg)}}
 @keyframes pick{0%{opacity:1}33.4%{opacity:0}}
+@keyframes pop{0%{transform:translate(var(--x),var(--y))}12.5%{transform:none}}
 @keyframes bar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.pick.first{opacity:1}}
 </style><defs><clipPath id="s"><polygon points="8,20 892,10 886,236 14,220" fill="#000" /></clipPath></defs><polygon points="8,20 892,10 886,236 14,220" fill="none" stroke="#000" stroke-width="12" stroke-linejoin="miter"/><polygon points="8,20 892,10 886,236 14,220" fill="none" stroke="#000" stroke-width="5"/><g clip-path="url(#s)"><polygon points="8,20 892,10 886,236 14,220" fill="#fff" /><polygon points="566,0 900,0 900,244 506,244" fill="#e6e6e6" /><g transform="rotate(-2 44 102)"><text x="44" y="102" font-size="74" fill="#000" transform="translate(44 0) skewX(-6) translate(-35 0)">PANGANLINK</text></g><text x="46" y="138" font-size="20" letter-spacing=".5" fill="#000">Food price forecasts for farmers, built with a</text><text x="46" y="167" font-size="20" letter-spacing=".5" fill="#000">team for a cloud computing course.</text><g class="" style="animation-delay:0s"><polygon points="53,180 282,177 272,207 44,210" fill="#ce4018" /><text x="163" y="199" font-size="16" text-anchor="middle" fill="#fff">PYTHON / GO / TYPESCRIPT</text></g><g transform="translate(560 46)"><polygon points="158,62 290,-9 300,17" fill="#ce4018" /><polygon points="158,62 308,53 318,79" fill="#000" /><polygon points="158,62 286,127 296,153" fill="#ce4018" /><path d="M0 104L34 72L60 96L96 44L122 84L158 62" fill="none" stroke="#000" stroke-width="9" stroke-linejoin="miter"/><g><path d="M-13 -11L13 11M11 -14L-12 14" stroke="#fff" stroke-width="17"/><path d="M-13 -11L13 11M11 -14L-12 14" stroke="#ce4018" stroke-width="9"/><animateMotion dur="5s" repeatCount="indefinite" path="M0 104L34 72L60 96L96 44L122 84L158 62L318 66"/></g></g></g></svg>
