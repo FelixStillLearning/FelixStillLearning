@@ -20,7 +20,8 @@ SHOWN = {"victor", "chess-tok", "ii-p3drovfx", "be-panganlink-ai-service",
          "be-panganlink-data-handler", "fe-panganlink-app", "My-Personal-Portofolio-React-App"}
 
 NAME = "Felix Sudrajat"
-ABOUT = "I build software that feels alive."
+ROLE = "Software Developer"
+ABOUT = "Full-stack web, computer vision, and machine learning. Based in Bandung, Indonesia."
 PROJECTS = {
     "victor": ("Victor", "A voice assistant for Linux that hears and speaks on your own machine.", "Python"),
     "chesstok": ("ChessTok", "Chess games as a vertical feed, with Stockfish reviewing every move.", "TypeScript, Python"),
@@ -71,17 +72,17 @@ def river(snap):
 def hero(snap, mobile):
     total = sum(d["count"] for d in snap["days"])
     svg = river(snap)
-    label = f"{NAME}. {ABOUT} A river of {total} contributions with koi swimming in it."
+    label = f"{NAME}, {ROLE}. {ABOUT} A river of {total} contributions with koi swimming in it."
     if mobile:
         # a phone shows the most recent months: the right end of the river
-        svg = svg.replace('viewBox="0 0 900 360" width="900" height="360"', 'y="150" viewBox="480 0 420 360" width="420" height="360"', 1)
-        body = (svg + f'<text x="22" y="66" font-size="54">{NAME}</text>' + lines(ABOUT, 46, 23, 106, 22)
-                + lines(f"{total} contributions, latest months shown", 60, 22, 530, 15, "soft"))
-        return sheet(420, 552, label, body)
-    svg = svg.replace('width="900" height="360"', 'y="138" width="900" height="360"', 1)
-    body = (svg + f'<text x="40" y="96" font-size="80">{NAME}</text>' + lines(ABOUT, 100, 43, 142, 31)
-            + lines(f"{total} contributions in the past year, flowing toward today", 100, 42, 510, 15, "soft"))
-    return sheet(900, 532, label, body)
+        svg = svg.replace('viewBox="0 0 900 360" width="900" height="360"', 'y="168" viewBox="480 0 420 360" width="420" height="360"', 1)
+        body = (svg + f'<text x="22" y="66" font-size="54">{NAME}</text>' + lines(ROLE, 46, 23, 106, 26) + lines(ABOUT, 44, 23, 136, 17, "soft")
+                + lines(f"{total} contributions, latest months shown", 60, 22, 548, 15, "soft"))
+        return sheet(420, 570, label, body)
+    svg = svg.replace('width="900" height="360"', 'y="168" width="900" height="360"', 1)
+    body = (svg + f'<text x="40" y="96" font-size="80">{NAME}</text>' + lines(ROLE, 100, 43, 140, 32) + lines(ABOUT, 100, 43, 172, 19, "soft")
+            + lines(f"{total} contributions in the past year, flowing toward today", 100, 42, 540, 15, "soft"))
+    return sheet(900, 562, label, body)
 
 
 def art_panganlink():
