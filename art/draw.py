@@ -1,8 +1,11 @@
-"""Redraw the profile art after editing the text below: python art/draw.py"""
+"""Redraw the profile art after editing the text below: python art/draw.py (needs a signed-in gh)"""
 import base64
+import json
 import math
 import random
-import textwrap
+import subprocess
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -11,11 +14,6 @@ RED, BLACK, WHITE = "#ce4018", "#000", "#fff"  # red sampled from the avatar
 HEADLINE = ("SOFTWARE", "ENGINEER")
 FIELDS = ("FULL-STACK WEB", "COMPUTER VISION", "MACHINE LEARNING")
 STATUS = "OPEN TO WORK"
-PROJECTS = {
-    "victor": ("VICTOR", "A voice assistant for Linux that hears and speaks on your own machine.", "PYTHON", BLACK, WHITE),
-    "chesstok": ("CHESSTOK", "Chess games as a vertical feed, with Stockfish reviewing every move.", "TYPESCRIPT / PYTHON", RED, WHITE),
-    "panganlink": ("PANGANLINK", "Food price forecasts for farmers, built with a team for a cloud computing course.", "PYTHON / GO / TYPESCRIPT", WHITE, BLACK),
-}
 # main language of each public repo, forks left out, counted 2026-12-23. Not bytes: committed virtualenvs would swamp those.
 LANGUAGES = {"PYTHON": 19, "JAVASCRIPT": 13, "HTML": 4, "TYPESCRIPT": 3, "PHP": 3, "JAVA": 3, "C++": 3, "OTHER": 8}
 STACK = {
@@ -30,17 +28,17 @@ CROW = (HERE / "crow.path").read_text()
 STYLE = f"""<style>
 @font-face{{font-family:Anton;src:url(data:font/woff2;base64,{FONT})}}
 text{{font-family:Anton,Impact,sans-serif}}
-.slam,.jit,.bar{{transform-box:fill-box;transform-origin:center}}
+.slam,.jit{{transform-box:fill-box;transform-origin:center}}
 .slam{{animation:slam .4s cubic-bezier(.2,1.6,.4,1) both}}
 .jit{{animation:jit 1.4s steps(1) infinite}}
 .pick{{opacity:0;animation:pick 4.5s steps(1) infinite}}
 .pop{{animation:pop {len(LANGUAGES)}s steps(1) infinite}}
-.bar{{animation:bar .9s steps(4) infinite alternate}}
+.week{{animation:week 6s steps(1) infinite}}
 @keyframes slam{{from{{transform:scale(.7) rotate(-9deg)}}}}
 @keyframes jit{{0%{{transform:rotate(0)}}33%{{transform:rotate(2deg)}}66%{{transform:rotate(-1.6deg)}}}}
 @keyframes pick{{0%{{opacity:1}}33.4%{{opacity:0}}}}
 @keyframes pop{{0%{{transform:translate(var(--x),var(--y))}}{100 / len(LANGUAGES)}%{{transform:none}}}}
-@keyframes bar{{from{{transform:scaleY(.35)}}to{{transform:scaleY(1)}}}}
+@keyframes week{{0%{{transform:translateY(-7px)}}3%{{transform:none}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}.pick.first{{opacity:1}}}}
 </style>"""
 
@@ -124,46 +122,6 @@ def hero(mobile):
     return svg(w, h, label, f'<clipPath id="s">{poly(sheet, BLACK)}</clipPath>', f'<g clip-path="url(#s)">{poly(sheet, RED)}{body}</g>')
 
 
-def art_victor():
-    """A voice as hard-edged level bars."""
-    out = []
-    for i in range(17):
-        h = 22 + 116 * abs(math.sin(i * 1.1) * math.cos(i * .37))
-        out.append(f'<rect class="bar" style="animation-delay:-{i * .23 % .9:.2f}s" x="{i * 18}" y="{75 - h / 2:.0f}" width="12" height="{h:.0f}" '
-                   f'fill="{RED if i % 5 == 2 else WHITE}"/>')
-    return f'<g transform="skewX(-10) translate(14 0)">{"".join(out)}</g>'
-
-
-def art_chesstok():
-    """A closed knight's walk: every hop is a legal move."""
-    walk = [(0, 0), (2, 1), (4, 2), (5, 0), (3, 1), (1, 2), (0, 0)]
-    assert all({abs(a[0] - b[0]), abs(a[1] - b[1])} == {1, 2} for a, b in zip(walk, walk[1:]))
-    c = 48
-    out = [f'<rect x="{x * c}" y="{y * c + 3}" width="{c}" height="{c}" fill="{BLACK if (x + y) % 2 else WHITE}"/>' for x in range(6) for y in range(3)]
-    n = len(walk) - 1
-    times, spots = [], []
-    for i, (x, y) in enumerate(walk[:-1]):
-        times += [i / n, (i + .82) / n]
-        spots += [f"{x * c + 24} {y * c + 27}"] * 2
-    times.append(1), spots.append(spots[0])
-    mark = "M-13 -11L13 11M11 -14L-12 14"
-    out.append(f'<g><path d="{mark}" stroke="{RED}" stroke-width="11"/><animateTransform attributeName="transform" type="translate" dur="6s" '
-               f'repeatCount="indefinite" keyTimes="{";".join(f"{t:.3f}" for t in times)}" values="{";".join(spots)}"/></g>')
-    return f'<g transform="skewX(-10) translate(16 0)">{"".join(out)}</g>'
-
-
-def art_panganlink():
-    """A price line that splits into three possible futures."""
-    past = [(0, 104), (34, 72), (60, 96), (96, 44), (122, 84), (158, 62)]
-    ends = [(300, 4), (318, 66), (296, 140)]
-    line = "L".join(f"{x} {y}" for x, y in past)
-    out = [poly([past[-1], (x - 10, y - 13), (x, y + 13)], c) for (x, y), c in zip(ends, (RED, BLACK, RED))]
-    out.append(f'<path d="M{line}" fill="none" stroke="{BLACK}" stroke-width="9" stroke-linejoin="miter"/>')
-    out.append(f'<g><path d="M-13 -11L13 11M11 -14L-12 14" stroke="{WHITE}" stroke-width="17"/><path d="M-13 -11L13 11M11 -14L-12 14" stroke="{RED}" '
-               f'stroke-width="9"/><animateMotion dur="5s" repeatCount="indefinite" path="M{line}L{ends[1][0]} {ends[1][1]}"/></g>')
-    return "".join(out)
-
-
 INKS = (RED, BLACK, "url(#dots)", "#a83010", "#8a8a8a", "url(#lines)", "#555", "#cfcfcf")
 PATTERNS = (f'<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="{WHITE}"/><circle cx="4.5" cy="4.5" r="3.1" fill="{RED}"/></pattern>'
             f'<pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="{WHITE}"/><rect width="4" height="8" fill="{BLACK}"/></pattern>')
@@ -204,34 +162,63 @@ def stack(mobile):
     return svg(w, h, label, PATTERNS, poly(sheet, WHITE, f'stroke="{BLACK}" stroke-width="7" stroke-linejoin="miter"') + "".join(out))
 
 
-ART = {"victor": art_victor, "chesstok": art_chesstok, "panganlink": art_panganlink}
-EDGES = {"victor": (16, 2, 8, 20), "chesstok": (2, 18, 20, 6), "panganlink": (14, 4, 2, 18)}
+def contributions():
+    query = "query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}"
+    out = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}", "-f", "u=FelixStillLearning"], check=True, stdout=subprocess.PIPE, text=True).stdout
+    cal = json.loads(out)["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+    return cal["totalContributions"], [[(date.fromisoformat(d["date"]), d["contributionCount"]) for d in w["contributionDays"]] for w in cal["weeks"]]
 
 
-def project(key, mobile):
-    title, text, made_with, paper, ink = PROJECTS[key]
-    w, h = (420, 400) if mobile else (900, 244)
-    a, b, c, d = EDGES[key]
-    sheet = [(8, a + 6), (w - 8, b + 6), (w - 14, h - c - 6), (14, h - d - 6)]
-    flash = RED if paper != RED else BLACK
+def grid(weeks, x, y, pitch, best):
+    """Weeks as slanted columns that hop one after another; the best day is crossed out."""
+    out, mark, size, labelled = [], "", pitch - 3, -9
+    for i, week in enumerate(weeks):
+        cells = []
+        for day, n in week:
+            cx, cy = i * pitch, day.isoweekday() % 7 * pitch
+            ink = "#2b2b2b" if not n else "#7d2811" if n < 3 else RED if n < 10 else "#ff9a78" if n < 30 else WHITE
+            cells.append(f'<rect x="{cx:.1f}" y="{cy:.1f}" width="{size:.1f}" height="{size:.1f}" fill="{ink}"/>')
+            if day == best:
+                mark = (f'<g transform="translate({cx + size / 2:.1f} {cy + size / 2:.1f}) scale({pitch / 20})"><g class="jit"><path d="M-15 -13L15 13M13 -16L-14 16" stroke="{BLACK}" stroke-width="13"/>'
+                        f'<path d="M-13 -11L13 11M11 -14L-12 14" stroke="{RED}" stroke-width="7"/></g></g>')
+        out.append(f'<g class="week" style="animation-delay:{i * .08:.2f}s">{"".join(cells)}</g>')
+        first = week[0][0]
+        if first.day <= 7 and i - labelled > 2 and i < len(weeks) - 1:
+            labelled = i
+            out.append(f'<text x="{i * pitch:.1f}" y="-9" font-size="15" letter-spacing=".5" fill="{WHITE}">{f"{first:%b}".upper()}</text>')
+    return f'<g transform="translate({x} {y}) skewX(-10)">{"".join(out)}{mark}</g>'
+
+
+def calendar(total, weeks, mobile):
+    days = [d for w in weeks for d in w]
+    best, most = max(days, key=lambda d: d[1])
+    months = Counter()
+    for day, n in days:
+        months[day.replace(day=1)] += n
+    month, busiest = months.most_common(1)[0]
+    facts = (("BEST DAY", f"{best.day} {best:%b}".upper() + f" / {most}"), ("BUSIEST MONTH", f"{month:%b}".upper() + f" / {busiest}"),
+             ("ACTIVE", f"{sum(n > 0 for _, n in days)} DAYS"))
+    w, h = (420, 590) if mobile else (900, 372)
+    sheet = [(8, 8), (w - 8, 22), (w - 14, h - 8), (14, h - 20)]
+    x, y = (34, 86) if mobile else (48, 98)
+    title = f'<tspan fill="{RED}">{total:,}</tspan>' + (f'<tspan x="{x}" dy="56" font-size="48">CONTRIBUTIONS</tspan>' if mobile else " CONTRIBUTIONS")
+    body = f'<g transform="rotate(-2 {x} {y})"><text x="{x}" y="{y}" font-size="66" fill="{WHITE}" transform="translate({x} 0) skewX(-6) translate({y * .105 - x:.0f} 0)">{title}</text></g>'
     if mobile:
-        slab, place, x, y, size, chars = [(0, 236), (420, 204), (420, 400), (0, 400)], "translate(62 238) scale(.9)", 30, 92, 62, 42
+        half = len(weeks) // 2
+        body += grid(weeks[:half], 48, 194, 13, best) + grid(weeks[half:], 48, 330, 13, best)
+        spots = [(34, 446 + i * 42) for i in range(3)]
     else:
-        slab, place, x, y, size, chars = [(566, 0), (900, 0), (900, 244), (506, 244)], "translate(560 46)", 44, 102, 74, 46
-    slab_fill = {"victor": "#1a1a1a", "chesstok": "#a83010", "panganlink": "#e6e6e6"}[key]
-    rows = textwrap.wrap(text, chars)
-    assert len(rows) <= 2, f"{title}: the description needs {len(rows)} lines, only 2 fit"
-    words = (f'<g transform="rotate(-2 {x} {y})"><text x="{x}" y="{y}" font-size="{size}" fill="{ink}" transform="translate({x} 0) skewX(-6) translate({-x * .8:.0f} 0)">{title}</text></g>'
-             + "".join(f'<text x="{x + 2}" y="{y + 36 + i * 29}" font-size="20" letter-spacing=".5" fill="{ink}">{row}</text>'
-                       for i, row in enumerate(rows))
-             + strip(x, y + 78, len(made_with) * 8.6 + 22, 27, made_with, 16, flash, WHITE))
-    outline = poly(sheet, "none", f'stroke="{BLACK}" stroke-width="12" stroke-linejoin="miter"') + poly(sheet, "none", f'stroke="{WHITE if paper != WHITE else BLACK}" stroke-width="5"')
-    return svg(w, h, f"{title.title()}. {text}", f'<clipPath id="s">{poly(sheet, BLACK)}</clipPath>',
-               outline + f'<g clip-path="url(#s)">{poly(sheet, paper)}{poly(slab, slab_fill)}{words}<g transform="{place}">{ART[key]()}</g></g>')
+        body += grid(weeks, 66, 154, 15, best)
+        spots = [(48, 296), (322, 296), (622, 296)]
+    for (kind, fact), (sx, sy) in zip(facts, spots):
+        wide = 142 if mobile else len(kind) * 9 + 22
+        body += strip(sx, sy, wide, 32, kind, 19, RED, WHITE) + f'<text x="{sx + wide + 24}" y="{sy + 25}" font-size="25" letter-spacing=".5" fill="{WHITE}">{fact}</text>'
+    outline = poly(sheet, BLACK, f'stroke="{BLACK}" stroke-width="12" stroke-linejoin="miter"') + poly(sheet, BLACK, f'stroke="{WHITE}" stroke-width="5"')
+    return svg(w, h, f"{total} contributions in the last year", "", outline + body)
 
 
+TOTAL, WEEKS = contributions()
 for mobile, suffix in ((False, ""), (True, "-mobile")):
     (HERE / f"hero{suffix}.svg").write_text(hero(mobile))
     (HERE / f"stack{suffix}.svg").write_text(stack(mobile))
-    for key in PROJECTS:
-        (HERE / f"{key}{suffix}.svg").write_text(project(key, mobile))
+    (HERE / f"calendar{suffix}.svg").write_text(calendar(TOTAL, WEEKS, mobile))
